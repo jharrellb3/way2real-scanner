@@ -324,6 +324,9 @@
           <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
         </div>
         <form id="returningVisitorForm" onsubmit="submitVisitorForm(event, 'Ret')">
+        <input id="firstName_Ret" list="returningNamesList" placeholder="First name" required />
+        <datalist id="returningNamesList"></datalist>
+
           <div class="form-row">
             <div class="field">
               <label for="firstName_Ret">First Name *</label>
@@ -374,15 +377,64 @@
       </div>
     </section>
   </main>
+  <!-- Admin Dashboard Link -->
+<div style="text-align: center; margin: 10px 0 95px;">
+  <a href="https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec?v=admin" target="_blank" rel="noopener noreferrer" style="color: #0f2347; font-weight: 700; font-size: 14px; text-decoration: underline;">
+    Admin Dashboard
+  </a>
+</div>
+
+
+
+
+  <!-- Duplicate / Close-Spelling Match Modal -->
+  <div id="matchModal" style="display:none; position:fixed; inset:0; background:rgba(9,23,51,0.75); z-index:10000; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#0f2347; color:#fff; border:2px solid #e0b841; border-radius:14px; max-width:460px; width:100%; padding:28px; text-align:center;">
+      <h3 style="color:#e0b841; margin-bottom:12px; font-size:20px;">Possible Returning Visitor Match</h3>
+      <p id="matchModalText" style="color:#cbd5e1; font-size:15px; line-height:1.5; margin-bottom:22px;"></p>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button type="button" onclick="confirmSuggestedMatch(false)" style="background:transparent; color:#fff; border:1px solid #fff; padding:12px 18px; border-radius:8px; cursor:pointer; font-weight:600;">
+          No, Use My Typed Name
+        </button>
+        <button type="button" onclick="confirmSuggestedMatch(true)" style="background:#e0b841; color:#091733; border:none; padding:12px 18px; border-radius:8px; cursor:pointer; font-weight:700;">
+          Yes, That's Me
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating AI Voice Attendant Bar -->
   <div id="ai-kiosk-bar">
     <button id="ai-speak-btn" onclick="startVoiceAttendant()">🎤 Tap to Speak</button>
     <span id="ai-status-text">Need help? Tap to check in or out by voice.</span>
   </div>
-  <script>
-    // PASTE YOUR BACKUP APPS SCRIPT /exec URL HERE:
+    <script>
+    // PASTE YOUR BACKUP APPS SCRIPT /exec URL HERE (must end in /exec):
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec';
+
+    let pendingCheckinData = null;
+
+    function openAdminDashboard() {
+      window.open(APPS_SCRIPT_URL + '?v=admin', '_blank');
+    }
+
+    
+    const uniqueNames = [...new Set(records.map(r => String(r.name || '').trim()).filter(Boolean))];
+document.getElementById('returningNamesList').innerHTML = uniqueNames
+  .map(n => '<option value="' + escapeHtml(n.split(' ')[0]) + '">' + escapeHtml(n) + '</option>')
+  .join('');
+
+    document.getElementById('firstName_Ret').addEventListener('input', function() {
+  const val = this.value.trim().toLowerCase();
+  const match = records.find(r => String(r.name || '').toLowerCase() === val);
+  if (match) {
+    const parts = String(match.name).trim().split(/\s+/);
+    document.getElementById('firstName_Ret').value = parts[0] || '';
+    document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
+  }
+});
+
+
 
     let records = [];
     let aiPendingState = {};
@@ -505,52 +557,77 @@
     }
 
     function submitVisitorForm(e, key) {
-      e.preventDefault();
-      const first = document.getElementById('firstName_' + key).value.trim();
-      const last = document.getElementById('lastName_' + key).value.trim();
-      const fullName = first + ' ' + last;
+  e.preventDefault();
+  const first = document.getElementById('firstName_' + key).value.trim();
+  const last = document.getElementById('lastName_' + key).value.trim();
+  const fullName = first + ' ' + last;
 
-      const mainType = document.getElementById('participationMain_' + key).value;
-      const subType = document.getElementById('participationSub_' + key).value;
-      const finalReason = subType ? (mainType + ' - ' + subType) : mainType;
+  const mainType = document.getElementById('participationMain_' + key).value;
+  const subType = document.getElementById('participationSub_' + key).value;
+  const finalReason = subType ? (mainType + ' - ' + subType) : mainType;
 
-      let details = document.getElementById('details_' + key).value.trim();
-      if (key === 'New') {
-        const company = document.getElementById('company_New').value.trim();
-        if (company) details = 'Org: ' + company + (details ? ' | ' + details : '');
-      }
+  let details = document.getElementById('details_' + key).value.trim();
+  if (key === 'New') {
+    const company = document.getElementById('company_New').value.trim();
+    if (company) details = 'Org: ' + company + (details ? ' | ' + details : '');
+  }
 
-      const visitor = {
-        name: fullName,
-        email: key === 'New' ? document.getElementById('email_New').value.trim() : '',
-        phone: key === 'New' ? document.getElementById('phone_New').value.trim() : '',
-        reason: finalReason,
-        visitDetails: details
-      };
+  const visitor = {
+    name: fullName,
+    email: key === 'New' ? document.getElementById('email_New').value.trim() : '',
+    phone: key === 'New' ? document.getElementById('phone_New').value.trim() : '',
+    reason: finalReason,
+    visitDetails: details
+  };
 
-      callBackend({
-        action: 'checkin',
-        visitor: visitor,
-        confirmMatch: true,
-        forceNew: (key === 'New')
-      })
-      .then(res => {
-        e.target.reset();
-        updateParticipationSub(key);
-        showNotice('Welcome ' + res.name + '! You are checked in for ' + finalReason + '.', 'good');
-        showView('homeView');
-        loadData();
-      })
-      .catch(err => showNotice(err.message, 'warn'));
+  callBackend({
+    action: 'checkin',
+    visitor: visitor,
+    confirmMatch: false,
+    forceNew: false
+  })
+  .then(res => {
+    if (res.match) {
+      pendingCheckinData = { visitor: visitor, matchName: res.match.name, formId: e.target.id, key: key };
+      const msg = (res.matchType === 'exact')
+        ? 'We found an existing record for "' + res.match.name + '". Would you like to check in under this name?'
+        : 'Did you mean "' + res.match.name + '"? (You entered "' + fullName + '")';
+      document.getElementById('matchModalText').textContent = msg;
+      document.getElementById('matchModal').style.display = 'flex';
+      return;
     }
+    finishCheckinUI(e.target.id, key, res.name, finalReason);
+  })
+  .catch(err => showNotice(err.message, 'warn'));
+}
 
-    function handleCheckout(id) {
-      callBackend({ action: 'checkout', id: id })
-        .then(res => {
-          showNotice(res.name + ' has been checked out. Have a great day!', 'good');
-          showView('homeView');
-          loadData();
-        })
+function confirmSuggestedMatch(useSuggested) {
+  document.getElementById('matchModal').style.display = 'none';
+  if (!pendingCheckinData) return;
+
+  const { visitor, matchName, formId, key } = pendingCheckinData;
+  const finalVisitor = useSuggested ? { ...visitor, name: matchName } : visitor;
+
+  callBackend({
+    action: 'checkin',
+    visitor: finalVisitor,
+    confirmMatch: true,
+    forceNew: !useSuggested
+  })
+  .then(res => {
+    finishCheckinUI(formId, key, res.name, finalVisitor.reason);
+    pendingCheckinData = null;
+  })
+  .catch(err => showNotice(err.message, 'warn'));
+}
+
+function finishCheckinUI(formId, key, savedName, reason) {
+  document.getElementById(formId).reset();
+  updateParticipationSub(key);
+  showNotice('Welcome ' + savedName + '! You are checked in for ' + reason + '.', 'good');
+  showView('homeView');
+  loadData();
+})
         .catch(err => showNotice(err.message, 'warn'));
     }
 
@@ -624,6 +701,7 @@
 
     loadData();
     setInterval(loadData, 30000);
+
   </script>
 </body>
 </html>
