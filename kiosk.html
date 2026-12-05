@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WAY2REAL AI Voice Kiosk</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #0f2347;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #e0b841; margin-bottom: 8px; }
+    #ai-speak-btn {
+      background: #e0b841;
+      color: #0f2347;
+      border: none;
+      border-radius: 50px;
+      padding: 22px 40px;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 24px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    #ai-speak-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #ai-status-text {
+      margin-top: 24px;
+      font-size: 18px;
+      max-width: 500px;
+      line-height: 1.5;
+      background: rgba(255,255,255,0.08);
+      padding: 16px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(224,184,65,0.4);
+    }
+  </style>
+</head>
+<body>
+  <h1>WAY2REAL Visitor Attendant</h1>
+  <p>Tap the button below to check in or check out using your voice.</p>
+
+  <button id="ai-speak-btn" onclick="startVoiceAttendant()">🎤 Tap to Speak</button>
+  <div id="ai-status-text">Ready. Tap the button and say your name and reason for visiting.</div>
+
+  <script>
+    // PASTE YOUR BACKUP APPS SCRIPT /exec URL BELOW:
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_EXEC_URL_HERE';
+
+    let aiPendingState = {};
+    let activeRecognition = null;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    async function callBackend(payload) {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await response.json();
+      if (!json.ok) throw new Error(json.error);
+      return json.data;
+    }
+
+    function speakAloud(text, onFinishedCallback) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.98;
+      utterance.onend = function() {
+        if (onFinishedCallback) onFinishedCallback();
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function resetMicUI(message) {
+      const btn = document.getElementById('ai-speak-btn');
+      btn.disabled = false;
+      btn.textContent = '🎤 Tap to Speak';
+      if (message) document.getElementById('ai-status-text').textContent = message;
+    }
+
+    function startVoiceAttendant() {
+      if (!SpeechRecognition) {
+        alert('Voice recognition is not supported in this browser. Please use Chrome or Edge.');
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+        activeRecognition = null;
+      }
+
+      const statusEl = document.getElementById('ai-status-text');
+      const btn = document.getElementById('ai-speak-btn');
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      btn.disabled = true;
+      btn.textContent = 'Listening...';
+      statusEl.textContent = 'Listening... speak now.';
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        statusEl.textContent = 'Heard: "' + transcript + '"';
+        btn.textContent = 'Thinking...';
+
+        callBackend({
+          action: 'voice',
+          transcript: transcript,
+          pendingState: aiPendingState
+        })
+        .then(function(res) {
+          resetMicUI(res.reply);
+          if (res.done) {
+            aiPendingState = {};
+            speakAloud(res.reply);
+          } else {
+            aiPendingState = res.pendingState || {};
+            speakAloud(res.reply, function() {
+              startVoiceAttendant();
+            });
+          }
+        })
+        .catch(function(err) {
+          resetMicUI('Server error: ' + err.message);
+          speakAloud('Sorry, something went wrong. Please try again.');
+        });
+      };
+
+      recognition.onerror = function(event) {
+        resetMicUI('Mic error: ' + event.error + '. Tap to retry.');
+      };
+
+      recognition.onend = function() {
+        if (btn.textContent === 'Listening...') {
+          resetMicUI('Stopped listening. Tap to speak.');
+        }
+        activeRecognition = null;
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+</html>
