@@ -195,13 +195,41 @@
       font-weight: 700;
       cursor: pointer;
     }
-    #ai-kiosk-bar {
-      position: fixed; bottom: 18px; right: 18px; left: 18px;
-      max-width: 680px; margin: 0 auto; z-index: 9999;
-      background: var(--navy-dark); color: var(--white);
-      border: 2px solid var(--gold); padding: 12px 18px;
-      border-radius: 50px; display: flex; align-items: center; gap: 14px;
+        #ai-kiosk-bar {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: auto;
+      max-width: 310px;
+      z-index: 9999;
+      background: rgba(9, 23, 51, 0.94);
+      backdrop-filter: blur(8px);
+      color: var(--white);
+      border: 1.5px solid rgba(224, 184, 65, 0.8);
+      padding: 6px 14px 6px 6px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(9, 23, 51, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
+    #ai-speak-btn {
+      background: linear-gradient(135deg, #e0b841 0%, #c99e28 100%);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #ai-status-text {
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.25;
+    }
+
     #ai-speak-btn {
       background: var(--gold); color: var(--navy-dark);
       border: none; border-radius: 30px; padding: 10px 20px;
@@ -281,16 +309,17 @@
               <input id="lastName_New" placeholder="Last name" required />
             </div>
           </div>
-          <div class="form-row">
+                    <div class="form-row">
             <div class="field">
               <label for="email_New">Email *</label>
-              <input id="email_New" type="email" placeholder="name@email.com" required />
+              <input id="email_New" type="email" placeholder="name@email.com" />
             </div>
             <div class="field">
               <label for="phone_New">Phone *</label>
               <input id="phone_New" placeholder="555-555-0000" required />
             </div>
           </div>
+
           <div class="field">
             <label for="participationMain_New">Participation Type *</label>
             <select id="participationMain_New" onchange="updateParticipationSub('New')" required>
@@ -301,16 +330,19 @@
               <option value="Youth Services">Youth Services</option>
             </select>
           </div>
+
           <div class="field" id="subWrap_New" style="display:none;">
             <label id="subLabel_New" for="participationSub_New">Select Subcategory *</label>
             <select id="participationSub_New">
               <option value="">Select an option</option>
             </select>
           </div>
+
           <div class="field">
-            <label for="details_New">Additional Details (Optional)</label>
+            <label for="details_New">Additional Details</label>
             <textarea id="details_New" rows="2" placeholder="Any extra notes..."></textarea>
           </div>
+
           <button type="submit" class="btn-gold full-btn">Complete Check In</button>
         </form>
       </div>
@@ -464,12 +496,15 @@
     }
 
     function showNotice(text, type) {
-      const el = document.getElementById('notice');
-      el.textContent = text;
-      el.className = 'notice show ' + type;
-      clearTimeout(showNotice.t);
-      showNotice.t = setTimeout(() => { el.className = 'notice'; }, 5500);
-    }
+  const el = document.getElementById('notice');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'notice show ' + type;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  clearTimeout(showNotice.t);
+  showNotice.t = setTimeout(() => { el.className = 'notice'; }, 6000);
+}
+
 
     async function callBackend(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
@@ -569,6 +604,11 @@
   const first = document.getElementById('firstName_' + key).value.trim();
   const last = document.getElementById('lastName_' + key).value.trim();
   const fullName = first + ' ' + last;
+const alreadyPresent = records.find(r => !r.out && String(r.name || '').trim().toLowerCase() === fullName.toLowerCase());
+if (alreadyPresent) {
+  showNotice(alreadyPresent.name + ' is already checked in! Please use Check Out first.', 'warn');
+  return;
+}
 
   const mainType = document.getElementById('participationMain_' + key).value;
   const subType = document.getElementById('participationSub_' + key).value;
@@ -635,6 +675,16 @@ function finishCheckinUI(formId, key, savedName, reason) {
   showNotice('Welcome ' + savedName + '! You are checked in for ' + reason + '.', 'good');
   showView('homeView');
   loadData();
+}
+
+function handleCheckout(id) {
+  callBackend({ action: 'checkout', id: id })
+    .then(res => {
+      showNotice(res.name + ' has been checked out. Have a great day!', 'good');
+      showView('homeView');
+      loadData();
+    })
+    .catch(err => showNotice(err.message, 'warn'));
 }
 
 
