@@ -410,36 +410,23 @@
   </div>
     <script>
     // PASTE YOUR BACKUP APPS SCRIPT /exec URL HERE (must end in /exec):
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec';
-
-    let pendingCheckinData = null;
-
-    function openAdminDashboard() {
-      window.open(APPS_SCRIPT_URL + '?v=admin', '_blank');
-    }
-
-    
-    const uniqueNames = [...new Set(records.map(r => String(r.name || '').trim()).filter(Boolean))];
-document.getElementById('returningNamesList').innerHTML = uniqueNames
-  .map(n => '<option value="' + escapeHtml(n.split(' ')[0]) + '">' + escapeHtml(n) + '</option>')
-  .join('');
-
-    document.getElementById('firstName_Ret').addEventListener('input', function() {
-  const val = this.value.trim().toLowerCase();
-  const match = records.find(r => String(r.name || '').toLowerCase() === val);
-  if (match) {
-    const parts = String(match.name).trim().split(/\s+/);
-    document.getElementById('firstName_Ret').value = parts[0] || '';
-    document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
-  }
-});
-
-
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec';
 
     let records = [];
     let aiPendingState = {};
     let activeRecognition = null;
+    let pendingCheckinData = null;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    document.getElementById('firstName_Ret').addEventListener('input', function() {
+      const val = this.value.trim().toLowerCase();
+      const match = records.find(r => String(r.name || '').toLowerCase() === val);
+      if (match) {
+        const parts = String(match.name).trim().split(/\s+/);
+        document.getElementById('firstName_Ret').value = parts[0] || '';
+        document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
+      }
+    });
 
     const W2R_SUBCATEGORIES = {
       'Community Events': [
@@ -506,6 +493,27 @@ document.getElementById('returningNamesList').innerHTML = uniqueNames
         })
         .catch(err => console.error('Load error:', err));
     }
+     
+         function loadData() {
+      callBackend({ action: 'getVisits' })
+        .then(data => {
+          records = data || [];
+          const active = records.filter(r => !r.out);
+          document.getElementById('presentCount').textContent = active.length + ' Present Now';
+
+          const uniqueNames = [...new Set(records.map(r => String(r.name || '').trim()).filter(Boolean))];
+          const datalist = document.getElementById('returningNamesList');
+          if (datalist) {
+            datalist.innerHTML = uniqueNames
+              .map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>')
+              .join('');
+          }
+
+          renderActiveVisitors();
+        })
+        .catch(err => console.error('Load error:', err));
+    }
+
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, c => ({
