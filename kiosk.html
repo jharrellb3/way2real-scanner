@@ -16,14 +16,21 @@
       --text-muted: #cbd5e1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--gray-bg);
-      color: var(--navy-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+     body {
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+   background-color: var(--gray-bg);
+   background-image:
+     linear-gradient(rgba(244, 246, 250, 0.86), rgba(244, 246, 250, 0.86)),
+     url('banner-bg.png');
+   background-size: cover;
+   background-position: center center;
+   background-attachment: fixed;
+   color: var(--navy-dark);
+   min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+ }
+
     .topbar {
       background: var(--navy-dark);
       color: var(--white);
