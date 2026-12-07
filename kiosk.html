@@ -446,9 +446,11 @@
   </div>
 
   <!-- Mini Pop-Up Camera Box for Staff QR -->
-  <div id="qr-reader-box" style="display:none; position:fixed; bottom:70px; left:18px; width:260px; background:#091733; border:2px solid #e0b841; border-radius:12px; padding:10px; z-index:9999; box-shadow:0 10px 28px rgba(0,0,0,0.4);">
-    <div id="kiosk-qr-reader" style="width:100%; border-radius:8px; overflow:hidden;"></div>
-  </div>
+<div id="qr-reader-box" style="display:none; position:fixed; bottom:74px; left:18px; width:280px; min-height:240px; background:#091733; border:2px solid #e0b841; border-radius:14px; padding:12px; z-index:9999; box-shadow:0 10px 28px rgba(0,0,0,0.45);">
+  <div style="color:#e0b841; font-size:12px; font-weight:700; text-align:center; margin-bottom:8px;">Scan Staff QR Badge</div>
+  <div id="kiosk-qr-reader" style="width:100%; min-height:200px; background:#000; border-radius:8px; overflow:hidden;"></div>
+</div>
+
 
   <!-- Bottom-Right: Compact AI Voice Attendant Pill -->
   <div id="ai-kiosk-bar">
@@ -693,13 +695,19 @@
         .catch(err => showNotice(err.message, 'warn'));
     }
 
-    function toggleKioskScanner() {
+        function toggleKioskScanner() {
       const box = document.getElementById('qr-reader-box');
       const btn = document.getElementById('qr-toggle-btn');
       const status = document.getElementById('qr-status-text');
 
       if (isQrScanning && kioskQrScanner) {
         kioskQrScanner.stop().then(() => {
+          kioskQrScanner.clear();
+          box.style.display = 'none';
+          btn.textContent = '📷 Staff QR';
+          status.textContent = 'Scan staff badge';
+          isQrScanning = false;
+        }).catch(() => {
           box.style.display = 'none';
           btn.textContent = '📷 Staff QR';
           status.textContent = 'Scan staff badge';
@@ -708,36 +716,56 @@
         return;
       }
 
+      if (typeof Html5Qrcode === 'undefined') {
+        status.textContent = 'QR library not loaded';
+        return;
+      }
+
       box.style.display = 'block';
       btn.textContent = '✕ Close';
-      status.textContent = 'Point badge at camera...';
+      status.textContent = 'Starting camera...';
       kioskQrScanner = new Html5Qrcode('kiosk-qr-reader');
       isQrScanning = true;
 
-      kioskQrScanner.start(
-        { facingMode: 'user' },
-        { fps: 10, qrbox: { width: 180, height: 180 } },
-        (decodedText) => {
-          status.textContent = 'Scanned! Logging...';
-          fetch(APPS_SCRIPT_URL + '?scan=' + encodeURIComponent(decodedText))
-            .then(r => r.json())
-            .then(res => {
-              showNotice(res.message || 'Staff badge scanned!', 'good');
-              loadData();
-              toggleKioskScanner();
-            })
-            .catch(() => {
-              showNotice('Badge scanned: ' + decodedText, 'good');
-              toggleKioskScanner();
-            });
-        },
-        () => {}
-      ).catch(() => {
-        status.textContent = 'Camera unavailable';
-        box.style.display = 'none';
-        isQrScanning = false;
+      const onScanSuccess = (decodedText) => {
+        status.textContent = 'Scanned! Logging...';
+        let badgeId = decodedText.trim();
+        if (badgeId.indexOf('scan=') !== -1) {
+          badgeId = decodeURIComponent(badgeId.split('scan=')[1].split('&')[0]);
+        }
+
+        fetch(APPS_SCRIPT_URL + '?scan=' + encodeURIComponent(badgeId))
+          .then(r => r.text())
+          .then(() => {
+            showNotice('Staff badge scanned: ' + badgeId, 'good');
+            loadData();
+            toggleKioskScanner();
+          })
+          .catch(() => {
+            showNotice('Badge scanned: ' + badgeId, 'good');
+            toggleKioskScanner();
+          });
+      };
+
+      Html5Qrcode.getCameras().then(cameras => {
+        if (!cameras || !cameras.length) {
+          status.textContent = 'No camera found';
+          return;
+        }
+        status.textContent = 'Point badge at camera...';
+        kioskQrScanner.start(
+          cameras[0].id,
+          { fps: 10, qrbox: { width: 180, height: 180 } },
+          onScanSuccess,
+          () => {}
+        ).catch(err => {
+          status.textContent = 'Camera blocked: ' + err;
+        });
+      }).catch(() => {
+        status.textContent = 'Allow camera permission';
       });
     }
+
 
     function speakAloud(text, cb) {
       window.speechSynthesis.cancel();
@@ -812,5 +840,4 @@
   </script>
 </body>
 </html>
-
 
