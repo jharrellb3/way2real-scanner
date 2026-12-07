@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WAY2REAL • Visitor Check-In Kiosk</title>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --navy-dark: #091733;
@@ -16,21 +17,20 @@
       --text-muted: #cbd5e1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-     body {
-   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-   background-color: var(--gray-bg);
-   background-image:
-     linear-gradient(rgba(244, 246, 250, 0.72), rgba(244, 246, 250, 0.72)),
-     url('banner-bg.png');
-   background-size: cover;
-   background-position: center center;
-   background-attachment: fixed;
-   color: var(--navy-dark);
-   min-height: 100vh;
-   display: flex;
-   flex-direction: column;
- }
-
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--gray-bg);
+      background-image:
+        linear-gradient(rgba(244, 246, 250, 0.72), rgba(244, 246, 250, 0.72)),
+        url('banner-bg.png');
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      color: var(--navy-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
     .topbar {
       background: var(--navy-dark);
       color: var(--white);
@@ -41,13 +41,16 @@
       border-bottom: 2px solid var(--gold);
     }
     .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-badge {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: var(--navy-card); border: 2px solid var(--gold);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: var(--gold); font-size: 14px;
+    .brand-logo {
+      width: 65px !important;
+      height: 65px !important;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #fff;
+      flex: none;
     }
-    .brand h1 { font-size: 20px; letter-spacing: 0.5px; color: var(--gold); }
+    .brand h1 { font-size: 22px; letter-spacing: 0.5px; color: var(--gold); }
     .brand p { font-size: 12px; color: var(--gold); }
     .nav-actions { display: flex; align-items: center; gap: 14px; }
     .present-pill {
@@ -202,7 +205,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-        #ai-kiosk-bar {
+    /* Bottom-Right Compact AI Voice Pill */
+    #ai-kiosk-bar {
       position: fixed;
       bottom: 18px;
       right: 18px;
@@ -236,31 +240,9 @@
       color: #e2e8f0;
       line-height: 1.25;
     }
-
-    #ai-speak-btn {
-      background: var(--gold); color: var(--navy-dark);
-      border: none; border-radius: 30px; padding: 10px 20px;
-      font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    #ai-status-text { font-size: 14px; color: var(--white); }
-    @media (max-width: 680px) { .cards-grid, .form-row { grid-template-columns: 1fr; } }
-
-    .brand-logo {
-      width: 65px !important;
-      height: 65px !important;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      background: #fff;
-      flex: none;
-    }
-    .brand h1 {
-      font-size: 22px;
-      letter-spacing: 0.5px;
-      color: var(--gold);
-    }
-
-  </style>
+    @media (max-width: 680px) { .cards-grid, .form-row { grid-template-columns: 1fr; } 
+}
+    </style>
 </head>
 <body>
   <header class="topbar">
@@ -285,6 +267,7 @@
   <div id="notice" class="notice"></div>
 
   <main class="container">
+    <!-- VIEW 1: 3-CARD HOME SCREEN -->
     <section id="homeView" class="view active">
       <div class="cards-grid">
         <div class="kiosk-card">
@@ -310,6 +293,7 @@
         </div>
       </div>
     </section>
+
     <!-- VIEW 2: NEW (FIRST-TIME) VISITOR FORM -->
     <section id="newVisitorView" class="view">
       <div class="form-panel">
@@ -319,7 +303,7 @@
         </div>
         <form id="newVisitorForm" onsubmit="submitVisitorForm(event, 'New')">
           <div class="field">
-            <label for="company_New">Company / Organization (Optional)</label>
+            <label for="company_New">Company / Organization</label>
             <input id="company_New" placeholder="Enter company or organization" />
           </div>
           <div class="form-row">
@@ -332,9 +316,9 @@
               <input id="lastName_New" placeholder="Last name" required />
             </div>
           </div>
-                    <div class="form-row">
+          <div class="form-row">
             <div class="field">
-              <label for="email_New">Email *</label>
+              <label for="email_New">Email</label>
               <input id="email_New" type="email" placeholder="name@email.com" />
             </div>
             <div class="field">
@@ -342,7 +326,6 @@
               <input id="phone_New" placeholder="555-555-0000" required />
             </div>
           </div>
-
           <div class="field">
             <label for="participationMain_New">Participation Type *</label>
             <select id="participationMain_New" onchange="updateParticipationSub('New')" required>
@@ -353,19 +336,16 @@
               <option value="Youth Services">Youth Services</option>
             </select>
           </div>
-
           <div class="field" id="subWrap_New" style="display:none;">
             <label id="subLabel_New" for="participationSub_New">Select Subcategory *</label>
             <select id="participationSub_New">
               <option value="">Select an option</option>
             </select>
           </div>
-
           <div class="field">
             <label for="details_New">Additional Details</label>
             <textarea id="details_New" rows="2" placeholder="Any extra notes..."></textarea>
           </div>
-
           <button type="submit" class="btn-gold full-btn">Complete Check In</button>
         </form>
       </div>
@@ -379,13 +359,11 @@
           <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
         </div>
         <form id="returningVisitorForm" onsubmit="submitVisitorForm(event, 'Ret')">
-        <input id="firstName_Ret" list="returningNamesList" placeholder="First name" required />
-        <datalist id="returningNamesList"></datalist>
-
+          <datalist id="returningNamesList"></datalist>
           <div class="form-row">
             <div class="field">
               <label for="firstName_Ret">First Name *</label>
-              <input id="firstName_Ret" placeholder="First name" required />
+              <input id="firstName_Ret" list="returningNamesList" placeholder="First name" required />
             </div>
             <div class="field">
               <label for="lastName_Ret">Last Name *</label>
@@ -409,7 +387,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="details_Ret">Additional Details (Optional)</label>
+            <label for="details_Ret">Additional Details</label>
             <textarea id="details_Ret" rows="2" placeholder="Any extra notes..."></textarea>
           </div>
           <button type="submit" class="btn-gold full-btn">Check In</button>
@@ -432,17 +410,19 @@
       </div>
     </section>
   </main>
+
   <!-- Admin Dashboard Link -->
-<div style="text-align: center; margin: 10px 0 95px;">
-  <a href="https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec?v=admin" target="_blank" rel="noopener noreferrer" style="color: #0f2347; font-weight: 700; font-size: 14px; text-decoration: underline;">
-    Admin Dashboard
-  </a>
-</div>
+  <div style="text-align: center; margin: 10px 0 95px;">
+    <a href="https://script.google.com/macros/s/AKfycbzzOUFe31SoWg1XF-Ps1IZ6SaDl0YU-fSOMVQEHv6MTOjYEpwXGpKrZ4D4nVBE2IwqO/exec?v=admin" rel="noopener noreferrer" style="color: #0f2347; font-weight: 700; font-size: 14px; text-decoration: underline;">
+      Admin Dashboard
+    </a>
+  </div>
 
 
 
 
-  <!-- Duplicate / Close-Spelling Match Modal -->
+
+    <!-- Duplicate / Close-Spelling Match Modal -->
   <div id="matchModal" style="display:none; position:fixed; inset:0; background:rgba(9,23,51,0.75); z-index:10000; align-items:center; justify-content:center; padding:20px;">
     <div style="background:#0f2347; color:#fff; border:2px solid #e0b841; border-radius:14px; max-width:460px; width:100%; padding:28px; text-align:center;">
       <h3 style="color:#e0b841; margin-bottom:12px; font-size:20px;">Possible Returning Visitor Match</h3>
@@ -458,19 +438,34 @@
     </div>
   </div>
 
-  <!-- Floating AI Voice Attendant Bar -->
-  <div id="ai-kiosk-bar">
-    <button id="ai-speak-btn" onclick="startVoiceAttendant()">🎤 Tap to Speak</button>
-    <span id="ai-status-text">Need help? Tap to check in or out by voice.</span>
+  <!-- Bottom-Left: Compact Staff QR Scanner Pill -->
+  <div id="qr-kiosk-bar" style="position:fixed; bottom:18px; left:18px; z-index:9999; background:rgba(9,23,51,0.94); backdrop-filter:blur(8px); border:1.5px solid rgba(224,184,65,0.8); border-radius:999px; padding:6px 14px 6px 6px; display:flex; align-items:center; gap:9px; box-shadow:0 6px 20px rgba(9,23,51,0.28);">
+    <button type="button" id="qr-toggle-btn" onclick="toggleKioskScanner()" style="background:linear-gradient(135deg,#e0b841 0%,#c99e28 100%); color:#091733; border:none; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;">
+      📷 Staff QR
+    </button>
+    <span id="qr-status-text" style="font-size:12px; color:#e2e8f0; line-height:1.25;">Scan staff badge</span>
   </div>
-    <script>
-    // PASTE YOUR BACKUP APPS SCRIPT /exec URL HERE (must end in /exec):
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec';
+
+  <!-- Mini Pop-Up Camera Box for Staff QR -->
+  <div id="qr-reader-box" style="display:none; position:fixed; bottom:70px; left:18px; width:260px; background:#091733; border:2px solid #e0b841; border-radius:12px; padding:10px; z-index:9999; box-shadow:0 10px 28px rgba(0,0,0,0.4);">
+    <div id="kiosk-qr-reader" style="width:100%; border-radius:8px; overflow:hidden;"></div>
+  </div>
+
+  <!-- Bottom-Right: Compact AI Voice Attendant Pill -->
+  <div id="ai-kiosk-bar">
+    <button id="ai-speak-btn" onclick="startVoiceAttendant()">🎤 Voice Assist</button>
+    <span id="ai-status-text">Check in or out by voice</span>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz25IqCQdr4I94vCyJEtzFeFNTgTl9jGIxUgEI9IUbdOps5uRbvQ7qQ3-bbyWLM3f6LOg/exec';
 
     let records = [];
     let aiPendingState = {};
     let activeRecognition = null;
     let pendingCheckinData = null;
+    let kioskQrScanner = null;
+    let isQrScanning = false;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     document.getElementById('firstName_Ret').addEventListener('input', function() {
@@ -519,15 +514,14 @@
     }
 
     function showNotice(text, type) {
-  const el = document.getElementById('notice');
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'notice show ' + type;
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  clearTimeout(showNotice.t);
-  showNotice.t = setTimeout(() => { el.className = 'notice'; }, 6000);
-}
-
+      const el = document.getElementById('notice');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'notice show ' + type;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      clearTimeout(showNotice.t);
+      showNotice.t = setTimeout(() => { el.className = 'notice'; }, 6000);
+    }
 
     async function callBackend(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
@@ -547,17 +541,6 @@
           records = data || [];
           const active = records.filter(r => !r.out);
           document.getElementById('presentCount').textContent = active.length + ' Present Now';
-          renderActiveVisitors();
-        })
-        .catch(err => console.error('Load error:', err));
-    }
-     
-         function loadData() {
-      callBackend({ action: 'getVisits' })
-        .then(data => {
-          records = data || [];
-          const active = records.filter(r => !r.out);
-          document.getElementById('presentCount').textContent = active.length + ' Present Now';
 
           const uniqueNames = [...new Set(records.map(r => String(r.name || '').trim()).filter(Boolean))];
           const datalist = document.getElementById('returningNamesList');
@@ -571,7 +554,6 @@
         })
         .catch(err => console.error('Load error:', err));
     }
-
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, c => ({
@@ -623,93 +605,140 @@
     }
 
     function submitVisitorForm(e, key) {
-  e.preventDefault();
-  const first = document.getElementById('firstName_' + key).value.trim();
-  const last = document.getElementById('lastName_' + key).value.trim();
-  const fullName = first + ' ' + last;
-const alreadyPresent = records.find(r => !r.out && String(r.name || '').trim().toLowerCase() === fullName.toLowerCase());
-if (alreadyPresent) {
-  showNotice(alreadyPresent.name + ' is already checked in! Please use Check Out first.', 'warn');
-  return;
-}
+      e.preventDefault();
+      const first = document.getElementById('firstName_' + key).value.trim();
+      const last = document.getElementById('lastName_' + key).value.trim();
+      const fullName = first + ' ' + last;
 
-  const mainType = document.getElementById('participationMain_' + key).value;
-  const subType = document.getElementById('participationSub_' + key).value;
-  const finalReason = subType ? (mainType + ' - ' + subType) : mainType;
+      const alreadyPresent = records.find(r => !r.out && String(r.name || '').trim().toLowerCase() === fullName.toLowerCase());
+      if (alreadyPresent) {
+        showNotice(alreadyPresent.name + ' is already checked in! Please use Check Out first.', 'warn');
+        return;
+      }
 
-  let details = document.getElementById('details_' + key).value.trim();
-  if (key === 'New') {
-    const company = document.getElementById('company_New').value.trim();
-    if (company) details = 'Org: ' + company + (details ? ' | ' + details : '');
-  }
+      const mainType = document.getElementById('participationMain_' + key).value;
+      const subType = document.getElementById('participationSub_' + key).value;
+      const finalReason = subType ? (mainType + ' - ' + subType) : mainType;
 
-  const visitor = {
-    name: fullName,
-    email: key === 'New' ? document.getElementById('email_New').value.trim() : '',
-    phone: key === 'New' ? document.getElementById('phone_New').value.trim() : '',
-    reason: finalReason,
-    visitDetails: details
-  };
 
-  callBackend({
-    action: 'checkin',
-    visitor: visitor,
-    confirmMatch: false,
-    forceNew: false
-  })
-  .then(res => {
-    if (res.match) {
-      pendingCheckinData = { visitor: visitor, matchName: res.match.name, formId: e.target.id, key: key };
-      const msg = (res.matchType === 'exact')
-        ? 'We found an existing record for "' + res.match.name + '". Would you like to check in under this name?'
-        : 'Did you mean "' + res.match.name + '"? (You entered "' + fullName + '")';
-      document.getElementById('matchModalText').textContent = msg;
-      document.getElementById('matchModal').style.display = 'flex';
-      return;
+        let details = document.getElementById('details_' + key).value.trim();
+      if (key === 'New') {
+        const company = document.getElementById('company_New').value.trim();
+        if (company) details = 'Org: ' + company + (details ? ' | ' + details : '');
+      }
+
+      const visitor = {
+        name: fullName,
+        email: key === 'New' ? document.getElementById('email_New').value.trim() : '',
+        phone: key === 'New' ? document.getElementById('phone_New').value.trim() : '',
+        reason: finalReason,
+        visitDetails: details
+      };
+
+      callBackend({
+        action: 'checkin',
+        visitor: visitor,
+        confirmMatch: false,
+        forceNew: false
+      })
+      .then(res => {
+        if (res.match) {
+          pendingCheckinData = { visitor: visitor, matchName: res.match.name, formId: e.target.id, key: key };
+          const msg = (res.matchType === 'exact')
+            ? 'We found an existing record for "' + res.match.name + '". Would you like to check in under this name?'
+            : 'Did you mean "' + res.match.name + '"? (You entered "' + fullName + '")';
+          document.getElementById('matchModalText').textContent = msg;
+          document.getElementById('matchModal').style.display = 'flex';
+          return;
+        }
+        finishCheckinUI(e.target.id, key, res.name, finalReason);
+      })
+      .catch(err => showNotice(err.message, 'warn'));
     }
-    finishCheckinUI(e.target.id, key, res.name, finalReason);
-  })
-  .catch(err => showNotice(err.message, 'warn'));
-}
 
-function confirmSuggestedMatch(useSuggested) {
-  document.getElementById('matchModal').style.display = 'none';
-  if (!pendingCheckinData) return;
+    function confirmSuggestedMatch(useSuggested) {
+      document.getElementById('matchModal').style.display = 'none';
+      if (!pendingCheckinData) return;
 
-  const { visitor, matchName, formId, key } = pendingCheckinData;
-  const finalVisitor = useSuggested ? { ...visitor, name: matchName } : visitor;
+      const { visitor, matchName, formId, key } = pendingCheckinData;
+      const finalVisitor = useSuggested ? { ...visitor, name: matchName } : visitor;
 
-  callBackend({
-    action: 'checkin',
-    visitor: finalVisitor,
-    confirmMatch: true,
-    forceNew: !useSuggested
-  })
-  .then(res => {
-    finishCheckinUI(formId, key, res.name, finalVisitor.reason);
-    pendingCheckinData = null;
-  })
-  .catch(err => showNotice(err.message, 'warn'));
-}
+      callBackend({
+        action: 'checkin',
+        visitor: finalVisitor,
+        confirmMatch: true,
+        forceNew: !useSuggested
+      })
+      .then(res => {
+        finishCheckinUI(formId, key, res.name, finalVisitor.reason);
+        pendingCheckinData = null;
+      })
+      .catch(err => showNotice(err.message, 'warn'));
+    }
 
-function finishCheckinUI(formId, key, savedName, reason) {
-  document.getElementById(formId).reset();
-  updateParticipationSub(key);
-  showNotice('Welcome ' + savedName + '! You are checked in for ' + reason + '.', 'good');
-  showView('homeView');
-  loadData();
-}
-
-function handleCheckout(id) {
-  callBackend({ action: 'checkout', id: id })
-    .then(res => {
-      showNotice(res.name + ' has been checked out. Have a great day!', 'good');
+    function finishCheckinUI(formId, key, savedName, reason) {
+      document.getElementById(formId).reset();
+      updateParticipationSub(key);
+      showNotice('Welcome ' + savedName + '! You are checked in for ' + reason + '.', 'good');
       showView('homeView');
       loadData();
-    })
-    .catch(err => showNotice(err.message, 'warn'));
-}
+    }
 
+    function handleCheckout(id) {
+      callBackend({ action: 'checkout', id: id })
+        .then(res => {
+          showNotice(res.name + ' has been checked out. Have a great day!', 'good');
+          showView('homeView');
+          loadData();
+        })
+        .catch(err => showNotice(err.message, 'warn'));
+    }
+
+    function toggleKioskScanner() {
+      const box = document.getElementById('qr-reader-box');
+      const btn = document.getElementById('qr-toggle-btn');
+      const status = document.getElementById('qr-status-text');
+
+      if (isQrScanning && kioskQrScanner) {
+        kioskQrScanner.stop().then(() => {
+          box.style.display = 'none';
+          btn.textContent = '📷 Staff QR';
+          status.textContent = 'Scan staff badge';
+          isQrScanning = false;
+        });
+        return;
+      }
+
+      box.style.display = 'block';
+      btn.textContent = '✕ Close';
+      status.textContent = 'Point badge at camera...';
+      kioskQrScanner = new Html5Qrcode('kiosk-qr-reader');
+      isQrScanning = true;
+
+      kioskQrScanner.start(
+        { facingMode: 'user' },
+        { fps: 10, qrbox: { width: 180, height: 180 } },
+        (decodedText) => {
+          status.textContent = 'Scanned! Logging...';
+          fetch(APPS_SCRIPT_URL + '?scan=' + encodeURIComponent(decodedText))
+            .then(r => r.json())
+            .then(res => {
+              showNotice(res.message || 'Staff badge scanned!', 'good');
+              loadData();
+              toggleKioskScanner();
+            })
+            .catch(() => {
+              showNotice('Badge scanned: ' + decodedText, 'good');
+              toggleKioskScanner();
+            });
+        },
+        () => {}
+      ).catch(() => {
+        status.textContent = 'Camera unavailable';
+        box.style.display = 'none';
+        isQrScanning = false;
+      });
+    }
 
     function speakAloud(text, cb) {
       window.speechSynthesis.cancel();
@@ -722,7 +751,7 @@ function handleCheckout(id) {
     function resetMicUI(msg) {
       const btn = document.getElementById('ai-speak-btn');
       btn.disabled = false;
-      btn.textContent = '🎤 Tap to Speak';
+      btn.textContent = '🎤 Voice Assist';
       if (msg) document.getElementById('ai-status-text').textContent = msg;
     }
 
@@ -772,7 +801,7 @@ function handleCheckout(id) {
 
       recognition.onerror = event => resetMicUI('Mic error: ' + event.error + '. Tap to retry.');
       recognition.onend = () => {
-        if (btn.textContent === 'Listening...') resetMicUI('Stopped listening. Tap to speak.');
+        if (btn.textContent === 'Listening...') resetMicUI('Check in or out by voice');
         activeRecognition = null;
       };
 
@@ -781,8 +810,8 @@ function handleCheckout(id) {
 
     loadData();
     setInterval(loadData, 30000);
-
   </script>
 </body>
 </html>
+
 
